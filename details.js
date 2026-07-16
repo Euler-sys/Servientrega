@@ -1,26 +1,29 @@
 const trackingId = localStorage.getItem("trackingId");
 
 // Replace with your JSONBin bin ID and secret key
-const BIN_URL = "https://api.jsonbin.io/v3/b/67f3bd3c8a456b7966841134/latest";
+const BIN_URL = "https://api.jsonbin.io/v3/b/6a58ca64da38895dfe65bb62/latest";
 const API_KEY = "$2a$10$yti1izYQ7PKY9IhwxrQiuuIk8TZDdxM6nzYFnduMOvJtKIdyRhBB."; // Optional if bin is public
 
 if (!trackingId) {
-  document.getElementById("shipmentDetails").textContent = "No tracking ID provided.";
+  document.getElementById("shipmentDetails").textContent =
+    "No tracking ID provided.";
 } else {
   fetch(BIN_URL, {
     headers: {
-      "X-Master-Key": API_KEY // Only needed for private bins
-    }
+      "X-Master-Key": API_KEY, // Only needed for private bins
+    },
   })
-    .then(response => response.json())
-    .then(responseData => {
+    .then((response) => response.json())
+    .then((responseData) => {
       const data = responseData.record; // JSONBin returns your data inside `.record`
-      const packageData = data.find(item => item.trackingId === trackingId);
+      const packageData = data.find((item) => item.trackingId === trackingId);
 
       if (packageData) {
         const { sender, receiver, shipment, history } = packageData;
 
-        const shipmentHistory = history.map(entry => `
+        const shipmentHistory = history
+          .map(
+            (entry) => `
           <tr class="history-row">
             <td class="history-data date">${entry.date}</td>
             <td class="history-data time">${entry.time}</td>
@@ -29,7 +32,9 @@ if (!trackingId) {
             <td class="history-data updated-name">${entry.updatedBy}</td>
             <td class="history-data remarks">${entry.remarks}</td>
           </tr>
-        `).join("");
+        `,
+          )
+          .join("");
 
         document.getElementById("shipmentDetails").innerHTML = `
           <div id="shipper-info" class="wpcargo-row">
@@ -103,11 +108,13 @@ if (!trackingId) {
           </div>
         `;
       } else {
-        document.getElementById("shipmentDetails").textContent = "Tracking ID not found.";
+        document.getElementById("shipmentDetails").textContent =
+          "Tracking ID not found.";
       }
     })
-    .catch(error => {
+    .catch((error) => {
       console.error("Error loading shipment data:", error);
-      document.getElementById("shipmentDetails").textContent = "Error loading data.";
+      document.getElementById("shipmentDetails").textContent =
+        "Error loading data.";
     });
 }
